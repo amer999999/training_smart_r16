@@ -80,3 +80,21 @@ without_demo = True
 workers = 0
 
 /home/odoo/workspace/Odoo_17/venv_17/bin/python ./odoo/odoo-bin -c Odoo_17.conf -d real_estate_db
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: Odoo Run",
+            "type": "python",
+            "request": "launch",
+            "python": "/home/odoo/workspace/Odoo_17/venv/bin/python",
+            "cwd": "${workspaceFolder}",
+            "program": "${cwd}/odoo/odoo-bin",
+            "args": ["-c", "${cwd}/Odoo_17.conf", "-d", "test17", "-u", "sh_customer_signup"],
+            "env": {"GEVENT_SUPPORT": "True"},
+            "console": "integratedTerminal"
+        }
+    ]
+}
+
