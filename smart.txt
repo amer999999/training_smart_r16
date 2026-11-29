@@ -17,3 +17,16 @@ sudo su postgres
 createuser -s odoo
 psql
 alter role odoo with password 'odoo';
+
+mkdir -p ~/workspace/Odoo_17 && cd ~/workspace/Odoo_17
+git clone https://github.com/odoo/odoo --depth=1 --branch=17.0 --single-branch
+python3 -m venv venv_17
+source venv_17/bin/activate
+pip install wheel
+pip install -r odoo/requirements.txt
+deactivate
+sudo npm install -g rtlcss
+
+
+git clone https://www.github.com/odoo/odoo --depth=1 --branch=17.0 --single-
+branch
