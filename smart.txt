@@ -88,7 +88,7 @@ workers = 0
             "name": "Python: Odoo Run",
             "type": "python",
             "request": "launch",
-            "python": "/home/odoo/workspace/Odoo_17/venv/bin/python",
+            "python": "/home/odoo/workspace/Odoo_17/venv_17/bin/python",
             "cwd": "${workspaceFolder}",
             "program": "${cwd}/odoo/odoo-bin",
             "args": ["-c", "${cwd}/Odoo_17.conf", "-d", "test17", "-u", "sh_customer_signup"],
