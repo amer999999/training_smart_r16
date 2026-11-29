@@ -79,4 +79,4 @@ translate_modules = ['all']
 without_demo = True
 workers = 0
 
-
+./odoo/odoo-bin -c odoo.conf -d real_estate_db
