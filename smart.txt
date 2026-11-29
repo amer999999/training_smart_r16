@@ -13,4 +13,7 @@ wget https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtm
 sudo apt install -y ./wkhtmltox_0.12.6.1-3.jammy_amd64.deb
 wkhtmltopdf --version
 
-
+sudo su postgres
+createuser -s odoo
+psql
+alter role odoo with password 'odoo';
