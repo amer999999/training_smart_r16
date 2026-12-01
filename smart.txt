@@ -98,3 +98,8 @@ workers = 0
     ]
 }
 
+
+scaffold:
+/home/odoo/workspace/Odoo_17/venv_17/bin/python ./odoo-bin scaffold real_estate /home/odoo/workspace/Odoo_17/my_adds/real_estate_project
+
+
