@@ -180,6 +180,16 @@ class CrmLead(models.Model):
     ], string='Property Type', required=True) 
 
 
+    def toggle_active(self):
+        res = super(CrmLead, self).toggle_active()
+        for rec in self:
+            rec.write({'description': 'restored'})
+        return res  
+
+
+
+
+
 
 
 
