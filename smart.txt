@@ -232,6 +232,8 @@ menu.xml
 ************************************************
         'views/property_views.xml',
         'views/menu.xml',
+*******************************
+access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
 
 
 
