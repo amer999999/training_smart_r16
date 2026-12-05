@@ -230,8 +230,8 @@ menu.xml
               sequence="10"/>
 </odoo>
 ************************************************
-        'views/menu.xml',
         'views/property_views.xml',
+        'views/menu.xml',
 
 
 
