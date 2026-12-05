@@ -205,7 +205,7 @@ property_views.xml
     <record id="action_property" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">real_estate.property</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,kanban,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create your first property
@@ -321,7 +321,21 @@ access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
             </kanban>
         </field>
     </record>
+****************************************
+<odoo>
 
+    <record id="crm_lead_view_form_inherit" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="before">
+                <field name="property_type"/>
+            </xpath>           
+        </field>
+    </record>
+
+</odoo>
 
 
 
