@@ -229,7 +229,10 @@ menu.xml
               action="action_property"
               sequence="10"/>
 </odoo>
-*************************
+************************************************
+        'views/menu.xml',
+        'views/property_views.xml',
+
 
 
 
