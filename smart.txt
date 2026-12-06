@@ -352,6 +352,16 @@ access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
     def get_available_properties(self):
         available_properties =  self.search([('available', '=', True)])      
         print("Available Properties:", available_properties.mapped('name'))  
+******************
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('active', 'Active'),
+        ('at_risk', 'At Risk'),
+        ('expired', 'Expired'),
+        ('cancelled', 'Cancelled'),
+    ], string='Status', default='draft', required=True)
+
+
 
 
 
