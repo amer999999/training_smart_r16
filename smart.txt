@@ -349,6 +349,9 @@ access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
         for record in self:
             record.write({'available': True})
 **************************
+    def get_available_properties(self):
+        available_properties =  self.search([('available', '=', True)])      
+        print("Available Properties:", available_properties.mapped('name'))  
 
 
 
