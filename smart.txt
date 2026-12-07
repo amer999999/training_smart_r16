@@ -321,7 +321,29 @@ access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
             </kanban>
         </field>
     </record>
-****************************************
+******************************************
+    <!-- Tenant Search View -->
+    <record id="view_tenant_search" model="ir.ui.view">
+        <field name="name">real_estate.tenant.search</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <search string="Search Tenants">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <separator/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Inactive" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+**************************************
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
+                </group>
+*************************************
 <odoo>
 
     <record id="crm_lead_view_form_inherit" model="ir.ui.view">
@@ -375,8 +397,16 @@ access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
         })
         print("tenant:", tenant.id)
         return tenant
-**********************
+*****************************
+            <tree string="Properties" decoration-info="property_type == 'apartment'" decoration-danger="property_type == 'villa'">
 
+decoration-bf: bold font
+decoration-it: italic
+decoration-danger: red background
+decoration-warning: orange/yellow background
+decoration-info: light blue background
+decoration-success: green background
+decoration-muted: dimmed text
 
 
 
