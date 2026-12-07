@@ -421,7 +421,7 @@ from odoo.exceptions import UserError
         <record id="seq_real_estate_lease" model="ir.sequence">
             <field name="name">Real Estate Lease</field>
             <field name="code">real_estate.lease</field>
-            <field name="prefix">LEASE/</field>
+            <field name="prefix">LEASE/%(year)s</field>
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
@@ -432,7 +432,25 @@ from odoo.exceptions import UserError
         # if vals.get('name', 'New') == 'New':
         vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease')
         return super(Lease, self).create(vals)
+
+today = fields.Date.today()
 ********************************
+_inherit = ['mail.thread', 'mail.activity.mixin']
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+********************************
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.update({
+            'state': 'draft',
+            'reservation_time': False,
+        })
+        return super().copy(default)
+
 
 
 
