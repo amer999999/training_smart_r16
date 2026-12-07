@@ -418,6 +418,23 @@ from odoo.exceptions import UserError
         print("vals.expected_revenue:", vals.get('expected_revenue'))
         return super(CrmLead, self).write(vals)
 ********************************
+        <record id="seq_real_estate_lease" model="ir.sequence">
+            <field name="name">Real Estate Lease</field>
+            <field name="code">real_estate.lease</field>
+            <field name="prefix">LEASE/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    @api.model
+    def create(self, vals):
+        """Override create to generate lease reference"""
+        # if vals.get('name', 'New') == 'New':
+        vals['name'] = self.env['ir.sequence'].next_by_code('real_estate.lease')
+        return super(Lease, self).create(vals)
+********************************
+
+
 
 
 
