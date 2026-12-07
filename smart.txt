@@ -361,7 +361,21 @@ access_property_manager,property.manager,model_real_estate_property,,1,1,1,1
         ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', required=True)
 
+********************
+            <xpath expr="//header" position="inside">
+                <button name="create_tenant" string="Create Tenant" type="object"/>
+            </xpath>
 
+    def create_tenant(self):
+        tenant = self.env['real_estate.tenant'].create({
+            'name': self.name,
+            'property_type': self.property_type,
+            'email': self.email_from,
+            'phone': self.phone,
+        })
+        print("tenant:", tenant.id)
+        return tenant
+**********************
 
 
 
