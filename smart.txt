@@ -512,6 +512,9 @@ tracking=True,
             raise AccessError("Only Property Managers can mark properties as available.")
         for record in self:
             record.write({'available': True})
+***************************
+groups="real_estate.group_property_manager"
+****************************
 
 
 
