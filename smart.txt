@@ -541,6 +541,14 @@ is_active = fields.Boolean(string='Currently Active', compute='_compute_is_activ
             else:
                 record.is_active = False
 
+    @api.onchange('monthly_rent')
+    def _onchange_monthly_rent(self):
+        """Set deposit as one month rent."""
+        if self.monthly_rent and not self.deposit_paid:
+            self.deposit_paid = self.monthly_rent
+
+
+
 
 
 
