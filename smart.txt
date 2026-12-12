@@ -530,6 +530,16 @@ pg_admin
             else:
                 record.duration_months = 0
 
+is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
+    @api.depends('start_date', 'end_date', 'state')
+    def _compute_is_active(self):
+        """Check if lease is currently active"""
+        today = fields.Date.today()
+        for record in self:
+            if record.state == 'active' and record.start_date and record.end_date:
+                record.is_active = record.start_date <= today <= record.end_date
+            else:
+                record.is_active = False
 
 
 
