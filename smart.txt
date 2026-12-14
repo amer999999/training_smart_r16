@@ -694,6 +694,15 @@ class MaintenanceRequestWizard(models.TransientModel):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
+        # 4. Opening a Created Record
+        #    return {
+        #    'type': 'ir.actions.act_window',
+        #    'res_model': 'maintenance.request',
+        #    'res_id': maintenance_request.id,
+        #    'views': [(False, 'form')],
+        #    'target': 'current',
+        #}
+
 ********************************************
     <!-- Wizard View -->
     <record id="view_maintenance_request_wizard_form" model="ir.ui.view">
@@ -736,6 +745,7 @@ class MaintenanceRequestWizard(models.TransientModel):
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
+<button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
 ********************************************
 
 
