@@ -640,6 +640,15 @@ class MaintenanceRequest(models.Model):
     total_cost = fields.Float(compute='_compute_total_cost', string='Total Cost')
     preferred_date = fields.Date(string='Preferred Maintenance Date')
     tenant_phone = fields.Char(string='Tenant Contact Phone')
+
+    @api.depends('maintenance_ids.actual_cost')
+    def _compute_total_cost(self):
+        for lease in self:
+            lease_maintenance_ids = self.env['maintenance.request'].search([('lease_id', '=', lease.id)])  
+            for maintenance in lease_maintenance_ids:
+                if maintenance.actual_cost:
+                    lease.total_cost += maintenance.actual_cost
+
 *************************************
 from odoo import models, fields, api
 
@@ -747,7 +756,288 @@ class MaintenanceRequestWizard(models.TransientModel):
     </record>
 <button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
 ********************************************
+image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
 
+controllers.py
+
+    @http.route('/properties', type='http', auth='public', website=True)
+    def property_listing(self, **kw):
+        """
+        Main listing page - shows all available properties
+        Real-world: This is your public-facing property search
+        """
+        # Get filter parameters from URL query string
+        property_type = kw.get('property_type')
+        city = kw.get('city')
+        min_price = kw.get('min_price')
+        max_price = kw.get('max_price')
+        bedrooms = kw.get('bedrooms')
+        
+        # Build search domain
+        domain = [('available', '=', True)]
+        
+        if property_type:
+            domain.append(('property_type', '=', property_type))
+        if min_price:
+            domain.append(('price', '>=', float(min_price)))
+        if max_price:
+            domain.append(('price', '<=', float(max_price)))
+        if bedrooms:
+            domain.append(('bedrooms', '>=', int(bedrooms)))
+        
+        # Fetch properties (sudo for public access)
+        Property = request.env['real_estate.property'].sudo()
+        properties = Property.search(domain, order='created_date desc', limit=20)
+        
+        return request.render('real_estate.property_listing_page', {
+            'properties': properties,
+            'search_filters': kw,  # Pass back for selected state
+        })
+    
+    
+    @http.route([
+        '/property/<int:property_id>', 
+        '/property/<int:property_id>/<slug>'
+    ], type='http', auth='public', website=True)
+    def property_detail(self, property_id, slug=None, **kw):
+        """
+        Single property detail page
+        Real-world: Where users see photos, amenities, request viewings
+        """
+        Property = request.env['real_estate.property'].sudo()
+        property_obj = Property.browse(property_id)
+        
+        if not property_obj.exists() or not property_obj.available:
+            return request.redirect('/properties')
+            
+        # Generate correct slug
+        correct_slug = url_quote(property_obj.name.lower().replace(' ', '-'))
+        
+        # Redirect if slug is missing or wrong
+        if slug != correct_slug:
+            return request.redirect(f'/property/{property_id}/{correct_slug}')
+        
+        # Get similar properties (same type, nearby price)
+        similar_domain = [
+            ('id', '!=', property_id),
+            ('available', '=', True),
+            ('property_type', '=', property_obj.property_type),
+            ('price', '>=', property_obj.price * 0.8),
+            ('price', '<=', property_obj.price * 1.2),
+        ]
+        similar_properties = Property.search(similar_domain, limit=4)
+        
+        return request.render('real_estate.property_detail_page', {
+            'property': property_obj,
+            'similar_properties': similar_properties,
+        })
+
+************************
+property_templates.xml
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="property_search_results" name="Property Search Results">
+        <t t-call="website.layout">
+            <t t-set="head_title">Property Availability Search</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="mb-4">Property Availability Search</h1>
+                    <div class="row">
+                        <t t-foreach="results" t-as="res">
+                            <div class="col-md-4 mb-4">
+                                <div t-attf-class="card h-100 #{'border-success' if res['available'] else 'border-danger'}">
+                                    <div class="card-body">
+                                        <h5 class="card-title" t-field="res['property'].name"/>
+                                        <p class="card-text">
+                                            <strong>Type:</strong> <span t-field="res['property'].property_type"/><br/>
+                                            <strong>Price:</strong> <span t-field="res['property'].price" t-options="{'widget': 'monetary', 'display_currency': res['property'].env.company.currency_id}"/><br/>
+                                            <strong>Status:</strong>
+                                            <span t-if="res['available']" class="badge bg-success">Available for selected period</span>
+                                            <span t-else="" class="badge bg-danger">Occupied/Reserved</span>
+                                        </p>
+                                    </div>
+                                    <div class="card-footer">
+                                        <small class="text-muted">Bedrooms: <t t-esc="res['property'].bedrooms"/> | Bathrooms: <t t-esc="res['property'].bathrooms"/></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="not results" class="alert alert-info">
+                        No properties found.
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Listing Page Template -->
+    <template id="property_listing_page" name="Property Listings">
+        <t t-call="website.layout">
+            <t t-set="head_title">Available Properties</t>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="text-center mb-4">Available Properties</h1>
+                    
+                    <!-- Search Filters -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <form method="get" action="/properties" class="row g-3">
+                                
+                                <!-- Property Type -->
+                                <div class="col-md-3">
+                                    <label>Property Type</label>
+                                    <select name="property_type" class="form-select">
+                                        <option value="">All Types</option>
+                                        <t t-foreach="property_types" t-as="ptype">
+                                            <option t-att-value="ptype['id']" 
+                                                    t-att-selected="'selected' if search_filters.get('property_type') == str(ptype['id']) else None">
+                                                <t t-esc="ptype['name']"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                
+                                <!-- City filter removed (no city field) -->
+                                
+                                <!-- Price Range -->
+                                <div class="col-md-2">
+                                    <label>Min Price</label>
+                                    <input type="number" name="min_price" class="form-control" 
+                                           t-att-value="search_filters.get('min_price', '')"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label>Max Price</label>
+                                    <input type="number" name="max_price" class="form-control"
+                                           t-att-value="search_filters.get('max_price', '')"/>
+                                </div>
+                                
+                                <!-- Bedrooms -->
+                                <div class="col-md-2">
+                                    <label>Min Bedrooms</label>
+                                    <input type="number" name="bedrooms" class="form-control"
+                                           t-att-value="search_filters.get('bedrooms', '')"/>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Search</button>
+                                    <a href="/properties" class="btn btn-secondary">Clear</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Property Grid -->
+                    <div class="row">
+                        <t t-if="not properties">
+                            <div class="col-12 text-center">
+                                <p class="text-muted">No properties found matching your criteria.</p>
+                            </div>
+                        </t>
+                        
+                        <t t-foreach="properties" t-as="property">
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100 property-card">
+                                    <!-- Property Image -->
+                                    <t t-if="property.image_1920">
+                                        <img t-att-src="'data:image/png;base64,%s' % property.image_1920.decode('utf-8')"
+                                             class="card-img-top" alt="Property Image"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                             style="height: 200px;">
+                                            <span class="text-muted">No Image</span>
+                                        </div>
+                                    </t>
+                                    
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <t t-esc="property.name"/>
+                                        </h5>
+                                        <!-- City removed -->
+                                        <p class="card-text">
+                                            <strong>Type:</strong> <span t-field="property.property_type"/><br/>
+                                            <strong>Bedrooms:</strong> <t t-esc="property.bedrooms"/><br/>
+                                            <strong>Area:</strong> <t t-esc="property.square_feet"/> sqft
+                                        </p>
+                                        <h4 class="text-primary">
+                                            $<t t-esc="'{:,.0f}'.format(property.price)"/>
+                                        </h4>
+                                    </div>
+                                    <div class="card-footer">
+                                        <a t-attf-href="/property/#{property.id}" 
+                                           class="btn btn-primary w-100">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Detail Page Template -->
+    <template id="property_detail_page" name="Property Details">
+        <t t-call="website.layout">
+            <t t-set="head_title" t-value="property.name"/>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    
+                    <!-- Back Button -->
+                    <a href="/properties" class="btn btn-link mb-3">
+                        <i class="fa fa-arrow-left"/> Back to Listings
+                    </a>
+                    
+                    <div class="row">
+                        <!-- Left Column: Images & Details -->
+                        <div class="col-lg-8">
+                            <!-- Main Image -->
+                            <t t-if="property.image_1920">
+                                <img t-att-src="'data:image/png;base64,%s' % property.image_1920.decode('utf-8')"
+                                     class="img-fluid mb-4 rounded" alt="Property"/>
+                            </t>
+                            
+                            <!-- Property Info -->
+                            <h1><t t-esc="property.name"/></h1>
+                            <!-- Location fields omitted -->
+                            
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h4>Property Details</h4>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Type:</strong> <span t-field="property.property_type"/></p>
+                                            <p><strong>Bedrooms:</strong> <t t-esc="property.bedrooms"/></p>
+                                            <p><strong>Area:</strong> <t t-esc="property.square_feet"/> sqft</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Bathrooms:</strong> <t t-esc="property.bathrooms"/></p>
+                                            <p><strong>Available From:</strong> <span t-field="property.available_from"/></p>
+                                            <p><strong>Deposit:</strong> $<t t-esc="'{:,.0f}'.format(property.deposit_required)"/></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Description -->
+                            <t t-if="property.description">
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <h4>Description</h4>
+                                        <p t-field="property.description"/>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
+************************
 
 
 
