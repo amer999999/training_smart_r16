@@ -758,6 +758,13 @@ class MaintenanceRequestWizard(models.TransientModel):
 ********************************************
 image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
 
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                    </div>
+
 controllers.py
 
 from odoo import http
