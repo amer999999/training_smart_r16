@@ -773,7 +773,28 @@ from werkzeug.urls import url_quote
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 class PropertyController(http.Controller):
-
+    
+    @http.route('/properties/search', type='http', auth='public', website=True)
+    def search_properties(self):
+        from datetime import date
+        
+        properties = request.env['real_estate.property'].search([], limit=20)
+        start = date(2024, 5, 1)
+        end = date(2024, 5, 31)
+        
+        # This simulates what happens on a search page
+        results = []
+        for prop in properties:
+            available = prop.is_available_for_period(start, end)
+            results.append({
+                'property': prop,
+                'available': available
+            })
+        
+        return request.render('real_estate.property_search_results', {
+            'results': results
+        })
+    
     @http.route('/properties', type='http', auth='public', website=True)
     def property_listing(self, **kw):
         """
@@ -803,8 +824,14 @@ class PropertyController(http.Controller):
         Property = request.env['real_estate.property'].sudo()
         properties = Property.search(domain, order='created_date desc', limit=20)
         
+        # Get filter options for dropdowns
+        # Map selection values to mock objects for the template
+        property_types_selection = Property._fields['property_type'].selection
+        property_types = [{'id': k, 'name': v} for k, v in property_types_selection]
+        
         return request.render('real_estate.property_listing_page', {
             'properties': properties,
+            'property_types': property_types,
             'search_filters': kw,  # Pass back for selected state
         })
     
@@ -845,6 +872,92 @@ class PropertyController(http.Controller):
             'property': property_obj,
             'similar_properties': similar_properties,
         })
+    
+    
+    @http.route('/property/<int:property_id>/request-viewing', 
+                type='json', auth='public', methods=['POST'], csrf=False)
+    def request_viewing(self, property_id, **kw):
+        """
+        AJAX endpoint for viewing request form
+        Real-world: Captures leads without page reload
+        """
+        try:
+            # Validate input
+            name = kw.get('name')
+            email = kw.get('email')
+            phone = kw.get('phone')
+            preferred_date = kw.get('preferred_date')
+            message = kw.get('message', '')
+            
+            if not all([name, email, phone]):
+                return {'success': False, 'error': 'Missing required fields'}
+            
+            # Create lead in CRM (if module installed)
+            if request.env['ir.module.module'].sudo().search([
+                ('name', '=', 'crm'), ('state', '=', 'installed')
+            ]):
+                request.env['crm.lead'].sudo().create({
+                    'name': f'Property Viewing Request - {property_id}',
+                    'type': 'opportunity',
+                    'partner_name': name,
+                    'email_from': email,
+                    'phone': phone,
+                    'description': f"""
+                        Preferred Date: {preferred_date}
+                        Message: {message}
+                        Property ID: {property_id}
+                    """,
+                })
+            
+            # Send notification email to sales team
+            property_obj = request.env['real_estate.property'].sudo().browse(property_id)
+            template = request.env.ref('real_estate.email_template_viewing_request')
+            template.sudo().send_mail(property_id, force_send=True)
+            
+            return {'success': True, 'message': 'Request submitted successfully'}
+            
+        except Exception as e:
+            return {'success': False, 'error': str(e)}        
+
+
+class RealEstatePortal(CustomerPortal):
+
+    def _prepare_portal_layout_values(self):
+        values = super(RealEstatePortal, self)._prepare_portal_layout_values()
+        tenant = request.env['real_estate.tenant'].sudo().search([
+            ('user_id', '=', request.env.user.id)
+        ], limit=1)
+        lease_count = 0
+        if tenant:
+            lease_count = request.env['real_estate.lease'].sudo().search_count([
+                ('tenant_id', '=', tenant.id)
+            ])
+        values.update({
+            'lease_count': lease_count,
+            'tenant': tenant,
+        })
+        return values
+
+    @http.route(['/my/leases', '/my/leases/page/<int:page>'], type='http', auth='user', website=True)
+    def portal_my_leases(self, page=1, **kw):
+        values = self._prepare_portal_layout_values()
+        tenant = values.get('tenant')
+        if not tenant:
+            values.update({
+                'leases': request.env['real_estate.lease'].sudo().browse(),
+            })
+            return request.render('real_estate.portal_my_leases', values)
+
+        leases = request.env['real_estate.lease'].sudo().search([
+            ('tenant_id', '=', tenant.id)
+        ], order='start_date desc')
+        values.update({
+            'leases': leases,
+        })
+        return request.render('real_estate.portal_my_leases', values)
+
+
+
 
 ************************
 property_templates.xml
@@ -1043,6 +1156,71 @@ property_templates.xml
                                     </div>
                                 </div>
                             </t>
+                            
+                            <!-- Similar Properties -->
+                            <t t-if="similar_properties">
+                                <h4 class="mt-5 mb-3">Similar Properties</h4>
+                                <div class="row">
+                                    <t t-foreach="similar_properties" t-as="similar">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6><t t-esc="similar.name"/></h6>
+                                                    <p class="text-primary mb-2">
+                                                        $<t t-esc="'{:,.0f}'.format(similar.price)"/>
+                                                    </p>
+                                                    <a t-attf-href="/property/#{similar.id}" 
+                                                       class="btn btn-sm btn-outline-primary">View</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                        
+                        <!-- Right Column: Contact Form -->
+                        <div class="col-lg-4">
+                            <div class="card sticky-top" style="top: 20px;">
+                                <div class="card-body">
+                                    <h3 class="text-primary mb-3">
+                                        $<t t-esc="'{:,.0f}'.format(property.price)"/>
+                                    </h3>
+                                    
+                                    <h5 class="mb-3">Request a Viewing</h5>
+                                    <form id="viewingForm">
+                                        <input type="hidden" name="property_id" t-att-value="property.id"/>
+                                        
+                                        <div class="mb-3">
+                                            <input type="text" name="name" class="form-control" 
+                                                   placeholder="Your Name*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="email" name="email" class="form-control" 
+                                                   placeholder="Email*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="tel" name="phone" class="form-control" 
+                                                   placeholder="Phone*" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <input type="date" name="preferred_date" class="form-control"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <textarea name="message" class="form-control" rows="3" 
+                                                      placeholder="Message"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Submit Request
+                                        </button>
+                                        <button type="button" id="submitByPythonBtn" class="btn btn-success w-100 mt-2">
+                                            Submit Request by Python
+                                        </button>
+                                    </form>
+                                    
+                                    <div id="formMessage" class="mt-3 d-none"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1051,6 +1229,7 @@ property_templates.xml
     </template>
 
 </odoo>
+
 ************************
 
 
