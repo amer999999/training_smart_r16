@@ -757,6 +757,11 @@ class MaintenanceRequestWizard(models.TransientModel):
 <button name="%(real_estate.action_maintenance_request_wizard)d" string="Maintenance Request" type="action" context="{'default_lease_id': active_id}" invisible="state != 'active'"/>
 ********************************************
 image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
+bathrooms = fields.Integer(string='Bathrooms')
+created_date = fields.Date(string='Created Date', default=fields.Date.today, readonly=True)
+available_from = fields.Date(string='Available From')
+deposit_required = fields.Float(string='Security Deposit')
+
 
                     <field name="image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
