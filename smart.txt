@@ -760,6 +760,13 @@ image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=19
 
 controllers.py
 
+from odoo import http
+from odoo.http import request
+from werkzeug.urls import url_quote
+from odoo.addons.portal.controllers.portal import CustomerPortal
+
+class PropertyController(http.Controller):
+
     @http.route('/properties', type='http', auth='public', website=True)
     def property_listing(self, **kw):
         """
