@@ -1221,6 +1221,8 @@ website_menu_data.xml
 </odoo>
 
 ********************************
+user_id = fields.Many2one('res.users', string='Related User', index=True)
+
 portal_templates.xml
 
     <template id="portal_my_leases" name="Tenant Portal - My Leases">
