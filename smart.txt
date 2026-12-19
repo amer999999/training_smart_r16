@@ -1366,6 +1366,8 @@ class RealEstatePortal(CustomerPortal):
         })
         return request.render('real_estate.portal_my_leases', values)
 ********************************************
+<button name="send_reminder_email" string="Send Reminder" type="object"/>
+
 mail_template_data.xml
         <record id="email_template_payment_upcoming" model="mail.template">
             <field name="name">Lease: Upcoming Payment Reminder</field>
