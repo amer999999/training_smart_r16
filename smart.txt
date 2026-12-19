@@ -1410,6 +1410,8 @@ mail_template_data.xml
             template.send_mail(lease.id, force_send=True)
             lease.last_reminder_sent = fields.Date.today()
 **********************
+from datetime import datetime, timedelta
+
     def _cron_auto_expire_leases(self):
         """Scheduled action - expire leases whose end date has passed"""
         today = fields.Date.today()
