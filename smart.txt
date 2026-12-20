@@ -1459,6 +1459,7 @@ for lease in records:
     </record>
 </odoo>
 ******************************
+from odoo.exceptions import ValidationError
     # === VALIDATION ===
     @api.constrains('start_date', 'end_date')
     def _check_dates(self):
