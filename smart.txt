@@ -1599,6 +1599,7 @@ class PropertyReportSummary(models.AbstractModel):
             'report_date': datetime.now(),
         }
 
+********************************************
     <template id="report_property_summary">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
@@ -1635,6 +1636,18 @@ class PropertyReportSummary(models.AbstractModel):
                                 <span t-field="o.bedrooms"/><br/>
                                 <strong>Bathrooms:</strong>
                                 <span t-field="o.bathrooms"/>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Occupancy Rate:</strong>
+                                <span t-esc="occupancy_rate"/>%
+                            </div>
+                            <div class="col-6">
+                                <strong>Maintenance Cost (6 months):</strong>
+                                <span t-esc="maintenance_costs.get(o.id, 0)"
+                                      t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
                             </div>
                         </div>
 
