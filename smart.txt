@@ -1540,7 +1540,9 @@ class MaintenanceBulkAssignWizard(models.TransientModel):
 - action_property_mark_available >> binding server action (mark as available)
 - bulk assign to change lease state
 **********************************
-*******************************
+                    <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>
+
+
     <record id="action_report_property_summary" model="ir.actions.report">
         <field name="name">Property Summary</field>
         <field name="model">real_estate.property</field>
