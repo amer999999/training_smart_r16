@@ -1708,7 +1708,10 @@ class PropertyReportSummary(models.AbstractModel):
         </t>
     </template>
 ********************************************
-
+    'external_dependencies': {
+        'python': ['xlsxwriter'],  # or 'openpyxl'
+    }, 
+********************************************
 
 
 
