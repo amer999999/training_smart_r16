@@ -1542,6 +1542,9 @@ class MaintenanceBulkAssignWizard(models.TransientModel):
 **********************************
                     <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>
 
+    def action_print_property_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_property_summary').report_action(self)
 
     <record id="action_report_property_summary" model="ir.actions.report">
         <field name="name">Property Summary</field>
