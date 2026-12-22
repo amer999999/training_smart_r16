@@ -1786,6 +1786,7 @@ external_client_jsonrpc.py
 
 import json
 import requests
+from attr import fields
 
 url = 'http://localhost:8017'
 db = 'real_estate_db'
@@ -1822,7 +1823,8 @@ create_payload = {
                 'lease_id': 38,  # Use a valid property ID
                 'issue_type': 'air_condition',
                 'description': 'Air conditioning stopped working',
-                'urgency': 'high'
+                'urgency': 'high',
+                'scheduled_date': fields.Date.today().strftime('%Y-%m-%d'),
             }]
         ]
     },
