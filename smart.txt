@@ -1735,6 +1735,8 @@ class PropertyReportSummary(models.AbstractModel):
 lease report for maintenance and payments details
 ********************************************
 excel?????
+********************************************
+xmlrpc
 
 import xmlrpc.client
 
@@ -1766,6 +1768,17 @@ properties = models.execute_kw(
 )
 
 print(properties)
+
+tenant = models.execute_kw(
+    db, uid, password,
+    'real_estate.tenant', 'create',
+    [[{
+        'name': 'tenant 1',
+        'email': 'tenant.doe1@example.com'
+    }]]
+)
+
+print(tenant)
 
 
 
