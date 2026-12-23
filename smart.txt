@@ -1965,6 +1965,15 @@ http://localhost:8017/api/properties/create
                 'status': 'error',
                 'message': str(e)
             }
+
+http://localhost:8017/api/properties/list
+{   
+    "params":{
+                "property_type": "house",
+                "min_price": 1000,
+                "max_price": 20000            }
+}
+
 ***************************
 
 
