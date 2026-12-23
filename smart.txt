@@ -1975,6 +1975,15 @@ http://localhost:8017/api/properties/list
 }
 
 ***************************
+localhost:8017/api/login
+{   "jsonrpc": "2.0",
+    "params":{
+                "db":"real_estate_db",
+                "login":"admin",
+                "password":"admin"
+           }
+}
+
     @http.route('/api/login', type='json', auth='public', methods=['POST'], csrf=False)
     def login(self, **kwargs):
         try:
