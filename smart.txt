@@ -1975,6 +1975,7 @@ http://localhost:8017/api/properties/list
 }
 
 ***************************
+X-Openerp-Session-Id
 localhost:8017/api/login
 {   "jsonrpc": "2.0",
     "params":{
@@ -2018,6 +2019,7 @@ localhost:8017/api/login
                 'status': 'error',
                 'message': str(e)
             }
+***************************
 
 
 
