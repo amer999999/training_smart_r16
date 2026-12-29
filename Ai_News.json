@@ -1,0 +1,172 @@
+{
+  "name": "Ai_News_A",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "c10250f6-9d06-400d-a64e-4c739c408044",
+      "name": "Daily at 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate fetching 5 latest AI news articles\nconst newsArticles = [\n  {\n    title: \"OpenAI Launches New Agentic AI Framework\",\n    content: \"OpenAI has announced a revolutionary framework for building autonomous AI agents that can plan and execute complex multi-step tasks. The system demonstrates unprecedented reasoning capabilities and can adapt to changing requirements in real-time.\",\n    url: \"https://techcrunch.com/ai-agents-framework\",\n    source: \"TechCrunch\",\n    published: new Date().toISOString()\n  },\n  {\n    title: \"Enterprise Workflow Automation Reaches 85% Adoption\",\n    content: \"A new report shows that 85% of Fortune 500 companies have now integrated AI-powered workflow automation into their operations. The shift is saving companies an average of 30% in operational costs while improving efficiency.\",\n    url: \"https://venturebeat.com/workflow-automation-report\",\n    source: \"VentureBeat\",\n    published: new Date().toISOString()\n  },\n  {\n    title: \"Google Announces Gemini Pro for Agent Orchestration\",\n    content: \"Google has unveiled Gemini Pro's new agent orchestration capabilities, allowing developers to create sophisticated multi-agent systems. The platform enables seamless coordination between specialized AI agents for complex problem-solving.\",\n    url: \"https://theverge.com/google-gemini-agents\",\n    source: \"The Verge\",\n    published: new Date().toISOString()\n  },\n  {\n    title: \"AI Automation Platforms See 200% Growth in Q1 2025\",\n    content: \"Investment in AI automation platforms has surged by 200% in the first quarter of 2025, with companies like n8n, Zapier, and Make leading the charge. The growth is driven by increased demand for no-code AI integration solutions.\",\n    url: \"https://arstechnica.com/ai-automation-growth\",\n    source: \"Ars Technica\",\n    published: new Date().toISOString()\n  },\n  {\n    title: \"Microsoft Copilot Studio Adds Agent Builder for Workflows\",\n    content: \"Microsoft has enhanced Copilot Studio with a new visual agent builder that allows non-technical users to create sophisticated automation workflows. The tool integrates seamlessly with Microsoft 365 and Azure services.\",\n    url: \"https://wired.com/microsoft-copilot-agents\",\n    source: \"WIRED\",\n    published: new Date().toISOString()\n  }\n];\n\nreturn newsArticles.map((article, index) => ({\n  json: {\n    id: index + 1,\n    ...article\n  }\n}));"
+      },
+      "id": "93dd9d3e-20eb-4ccd-9504-d79e12dbfaba",
+      "name": "Fetch AI News",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=fggdfg"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"model\": \"openrouter/free\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a professional tech news summarizer. Create concise, engaging 2-3 sentence summaries that capture the key insights and implications.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Summarize this AI news article:\\n\\nTitle: \" + $json.title + \"\\n\\nContent: \" + $json.content + \"\\n\\nProvide only the summary, no additional text.\"\n    }\n  ],\n  \"max_tokens\": 150,\n  \"temperature\": 0.7\n} }}",
+        "options": {}
+      },
+      "id": "110182eb-df5d-4340-83c7-186e12fb70a2",
+      "name": "Summarize with AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        576,
+        112
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LQrUbNrRUNN8xjJH",
+          "name": "HeaderAuth22B"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Build the telegram message\nlet message = \"*Daily AI News Digest*\\n\";\nmessage += `${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}\\n`;\nmessage += \"━━━━━━━━━━━━━━━━━━━━\\n\\n\";\n\nitems.forEach((item, index) => {\n  const title = item.json.title || `News ${index + 1}`;\n  const source = item.json.source || 'Source';\n  \n  // Extract AI summary from response\n  let summary = '';\n  if (item.json.choices && item.json.choices[0]) {\n    summary = item.json.choices[0].message.content;\n  } else if (item.json.content) {\n    // Fallback to original content if AI summary failed\n    summary = item.json.content.substring(0, 200) + '...';\n  }\n  \n  const url = item.json.url || '#';\n  \n  message += `*${index + 1}. ${title}*\\n`;\n  message += `_${source}_\\n\\n`;\n  message += `${summary}\\n\\n`;\n  message += `[Read full article](${url})\\n`;\n  message += \"━━━━━━━━━━━━━━━━━━━━\\n\\n\";\n});\n\nmessage += \"\\n_Automated by AI News Workflow_ | Powered by n8n & Mistral AI\";\n\nreturn [{\n  json: {\n    chat_id: \"6078411052\",\n    text: message,\n    parse_mode: \"Markdown\",\n    disable_web_page_preview: true\n  }\n}];"
+      },
+      "id": "d1313b8c-ad19-4508-9621-cac5da97c61b",
+      "name": "Format Telegram Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        112
+      ],
+      "id": "3454aaf5-fff8-4c59-b639-18aad54fa052",
+      "name": "Send a text message",
+      "webhookId": "d8e1002d-924f-4d27-bf57-ad26ba514905",
+      "credentials": {
+        "telegramApi": {
+          "id": "0Tfyoa4HXWB1VdST",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily at 9 AM": {
+      "main": [
+        [
+          {
+            "node": "Fetch AI News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AI News": {
+      "main": [
+        [
+          {
+            "node": "Summarize with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize with AI": {
+      "main": [
+        [
+          {
+            "node": "Format Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ce6b2737-064b-4a66-9238-834ae424cdb4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "381cd3352bab6952934fd565c284f487bf9a4f2bfdc6486d7c5e16d0bba35c02"
+  },
+  "id": "HZY98tC1tp1wu297",
+  "tags": []
+}
