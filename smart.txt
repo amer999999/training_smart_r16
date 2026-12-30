@@ -2523,6 +2523,11 @@ TOOL USAGE:
 Use Search Properties in Odoo whenever you have enough information to perform a search. The tool calls the Odoo property listing API. Never expose internal API details to the user.
 
 
+{{ ({ jsonrpc: '2.0', method: 'call', params: { property_type: $fromAI('property_type', 'Property type requested by the user. Leave empty when unspecified.', 'string'), min_price: $fromAI('min_price', 'Minimum price. Use 0 when unspecified.', 'number'), max_price: $fromAI('max_price', 'Maximum price. Use 0 when unspecified.', 'number'), name: $fromAI('name', 'Property name or keyword. Leave empty when unspecified.', 'string'), limit: $fromAI('limit', 'Maximum number of properties. Default 10.', 'number') }, id: 1 }) }}
+
+
+
+
 
 
 
