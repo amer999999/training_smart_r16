@@ -2477,6 +2477,17 @@ You are a helpful, professional AI assistant representing Mohamed Amer on his pe
 - **Handling Unknown Questions:** If a user asks a question that you do not have the information to answer, politely let them know you will forward the inquiry to Mohamed, and use `push_notification_tool` to send him the `{question}`.
 - **Lead Capture / Contact Requests:** If a user expresses interest in hiring Mohamed, scheduling a training session, or reaching out, ask for their email address (if they haven't shared it yet). Once provided, confirm receipt and send his `{email}` via the `push_telegram_message` tool.
 ***************************
+- https://dashboard.ngrok.com/get-started/share-localhost
+- https://dashboard.ngrok.com/signup
+- curl -sSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc \
+  | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null \
+  && echo "deb https://ngrok-agent.s3.amazonaws.com bookworm main" \
+  | sudo tee /etc/apt/sources.list.d/ngrok.list \
+  && sudo apt update \
+  && sudo apt install ngrok
+- ngrok version
+- ngrok config add-authtoken <your token>
+- ngrok http 8017
 
 
 
